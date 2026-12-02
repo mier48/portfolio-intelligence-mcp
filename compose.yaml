@@ -1,0 +1,16 @@
+services:
+  portfolio-intelligence-mcp:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      MCP_AUTH_ENABLED: "false"
+      METRICS_ENABLED: "false"
+      PORTFOLIO_COMPUTE_MODE: process
+    # En producción el reverse proxy termina TLS y no expone /metrics.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
