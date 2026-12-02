@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, SecretStr
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # NoDecode: pydantic-settings would otherwise require JSON arrays in env vars.
 CommaList = Annotated[
     list[str],
     NoDecode,
-    BeforeValidator(lambda v: [s.strip() for s in v.split(",") if s.strip()] if isinstance(v, str) else v),
+    BeforeValidator(
+        lambda v: [s.strip() for s in v.split(",") if s.strip()] if isinstance(v, str) else v
+    ),
 ]
 
 SERVER_SCOPE = "portfolio:analyze"
@@ -31,6 +33,8 @@ class Settings(BaseSettings):
     mcp_max_request_bytes: int = 4 * 1024 * 1024
 
     mcp_auth_enabled: bool = False
+    mcp_auth_mode: Literal["oauth", "cloudflare_access", "token"] = "oauth"
+    mcp_auth_token: SecretStr = SecretStr("")
     oauth_issuer_url: str = ""
     oauth_jwks_url: str = ""
     oauth_audience: str = ""
