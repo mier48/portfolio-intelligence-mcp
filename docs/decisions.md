@@ -32,39 +32,39 @@
 
 ## Decisiones de modelado (registradas en `methodology` de cada salida)
 
-6. **Retornos logarítmicos**: se convierten a simples con `exp(r)−1` y warning
+1. **Retornos logarítmicos**: se convierten a simples con `exp(r)−1` y warning
    `LOG_RETURNS_CONVERTED`, en lugar de rechazar la mezcla.
-7. **Efectivo con retorno 0** en `calculate_risk`/`monte_carlo` (`cash_weight`
+2. **Efectivo con retorno 0** en `calculate_risk`/`monte_carlo` (`cash_weight`
    explícito); el spec permitía 0 o rf.
-8. **Cartera rebalanceada cada periodo** como modelo por defecto para riesgo,
+3. **Cartera rebalanceada cada periodo** como modelo por defecto para riesgo,
    optimización y Monte Carlo; documentado frente a buy-and-hold.
-9. **VaR = cuantil empírico de pérdidas con interpolación lineal** (numpy
+4. **VaR = cuantil empírico de pérdidas con interpolación lineal** (numpy
    `method="linear"`); ES = media de pérdidas ≥ VaR; horizonte = 1 periodo.
-10. **Efectivo en optimización fijado a `min_cash_weight`** (resto invertido):
+5. **Efectivo en optimización fijado a `min_cash_weight`** (resto invertido):
    `sum(w) = 1 − min_cash_weight`. Sin esta decisión el óptimo trivial sería
    todo en efectivo.
-11. **`max_turnover` interpretado como turnover unidireccional**
+6. **`max_turnover` interpretado como turnover unidireccional**
     (`Σ|w−w0|/2 ≤ T`); se verifica con variables auxiliares en el LP.
-12. **Horizonte Monte Carlo en meses → pasos** con `periodos_por_mes`
+7. **Horizonte Monte Carlo en meses → pasos** con `periodos_por_mes`
     (diario 21, semanal 4, mensual 1), aceptando cualquier frecuencia de
     entrada en lugar de exigir series mensuales.
-13. **Aportaciones mensuales en Monte Carlo** se reparten uniformemente por
+8. **Aportaciones mensuales en Monte Carlo** se reparten uniformemente por
     paso (`monthly_contribution / periodos_por_mes`).
-14. **`portfolio_calculate_rebalancing` solo opera sobre instrumentos ya
+9. **`portfolio_calculate_rebalancing` solo opera sobre instrumentos ya
     presentes** en la cartera (targets desconocidos → `INVALID_INPUT`); el
     spec no define alta de nuevos instrumentos con precio.
-15. **Valor terminal con mid-year** se descuenta a `n − 0.5` (también los
+10. **Valor terminal con mid-year** se descuenta a `n − 0.5` (también los
     flujos a `t − 0.5`).
-16. **`next_open` sin barra/`open` en la fecha de ejecución cae al cierre
+11. **`next_open` sin barra/`open` en la fecha de ejecución cae al cierre
     disponible** (no se fabrican precios de apertura).
-17. **Forward fill de precios (no de retornos)** en el backtest para valorar
+12. **Forward fill de precios (no de retornos)** en el backtest para valorar
     posiciones en fechas sin barra del activo; documentado en `methodology`.
-18. **`test_simulate_investment`/sizing**: comisiones `pct` aplicadas a ambas
+13. **`test_simulate_investment`/sizing**: comisiones `pct` aplicadas a ambas
     patas (entrada+salida) y `fixed` ×2 en el presupuesto de riesgo.
-19. **Errores de entrada a nivel de campo (inputSchema)**: ver punto 2.
-20. **`portfolio_calculate_position_size`**: `slippage_per_unit` en divisa del
+14. **Errores de entrada a nivel de campo (inputSchema)**: ver el punto 2 de la sección anterior.
+15. **`portfolio_calculate_position_size`**: `slippage_per_unit` en divisa del
     activo sumada a la distancia entrada–stop antes de `fx_to_base`.
-21. **`PORTFOLIO_PERSISTENCE_ENABLED=true` se rechaza al arranque** (stateless);
+16. **`PORTFOLIO_PERSISTENCE_ENABLED=true` se rechaza al arranque** (stateless);
     documentado en README y `.env.example`.
 
 ## No implementado del spec (con motivo)
